@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tayō to Tsuki — Konohagakure</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css?v=1" />
+  <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js" defer></script>
+  <script src="components/ScrollButton.js?v=3" defer></script>
+  <script src="components/janela_treinamento.js?v=2" defer></script>
+  <script src="components/paginas.js?v=2" defer></script>
+  <script src="components/prova_final.js?v=2" defer></script>
+  <script src="app.js?v=1" defer></script>
+</head>
+<body>
+  <div id="app" v-cloak>
+    <canvas ref="canvasRef" class="petals-canvas" aria-hidden="true"></canvas>
+
+    <Transition name="troca-tela" mode="out-in">
+      <!-- Página Inicial -->
+      <main v-if="pagina === 'inicio'" key="inicio" class="welcome">
+        <div class="welcome__content">
+          <h1 class="welcome__title">
+            Bem-vindo a <span>Konohagakure</span>
+          </h1>
+
+          <p class="welcome__text">
+            Portal de treinamento para novatos do RPG <strong>Tayō to Tsuki</strong>.
+            Prepare-se para dar seus primeiros passos na Vila Oculta da Folha.
+          </p>
+
+          <scroll-button theme="konoha" @click="abrirConfirmacao">Iniciar</scroll-button>
+        </div>
+      </main>
+
+      <!-- Páginas do Treinamento -->
+      <paginas
+        v-else-if="pagina === 'treinamento'"
+        key="treinamento"
+        :title="etapa.titulo"
+        :step-current="etapaAtual + 1"
+        :step-total="totalEtapas"
+        :has-next="hasNext"
+        :has-prev="hasPrev"
+        :exercicio="etapa.exercicio || null"
+        v-model:resposta="respostaFicha"
+        :feedback="feedbackFicha"
+        @verificar="verificarExercicio"
+        @next="nextStep"
+        @prev="prevStep"
+        @finish="abrirProvaFinal"
+        @home="voltarInicio"
+      >
+        <div v-html="etapa.conteudo"></div>
+      </paginas>
+
+      <!-- Página Final: Prova de 20 Questões -->
+      <prova-final
+        v-else-if="pagina === 'prova'"
+        key="prova"
+        :questoes="questoesProva"
+        @home="voltarInicio"
+      />
+    </Transition>
+
+    <!-- Popup de confirmação motivadora antes do treino -->
+    <janela_treinamento
+      :open="confirmacaoAberta"
+      title="Sua jornada começa aqui"
+      confirm-label="Estou pronto!"
+      @confirm="iniciarTreinamento"
+      @close="fecharConfirmacao"
+    >
+      <p>
+        Todo grande shinobi de <strong>Konohagakure</strong> começou exatamente neste momento.
+        A Vontade do Fogo nasce em quem tem coragem de dar o primeiro passo.
+      </p>
+      <p>Você está pronto para embarcar no treinamento de <strong>Tayō to Tsuki</strong>?</p>
+    </janela_treinamento>
+  </div>
+</body>
+</html>
